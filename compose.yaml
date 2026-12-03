@@ -1,0 +1,73 @@
+name: py-feedhub
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: py-feedhub-postgres
+    environment:
+      POSTGRES_USER: feedhub
+      POSTGRES_PASSWORD: feedhub
+      POSTGRES_DB: feedhub
+    ports:
+      - "5435:5432"
+    volumes:
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedhub -d feedhub"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    container_name: py-feedhub-redis
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # `docker compose --profile app up` also runs the API and worker in containers.
+  migrate:
+    profiles: ["app"]
+    build: .
+    image: py-feedhub:dev
+    container_name: py-feedhub-migrate
+    command: ["alembic", "upgrade", "head"]
+    environment: &app-env
+      FEEDHUB_DATABASE_URL: postgresql+asyncpg://feedhub:feedhub@postgres:5432/feedhub
+      FEEDHUB_REDIS_URL: redis://redis:6379/0
+      FEEDHUB_JWT_SECRET: compose-dev-secret-change-me-0123456789
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    profiles: ["app"]
+    image: py-feedhub:dev
+    container_name: py-feedhub-api
+    environment: *app-env
+    ports:
+      - "9000:9000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    profiles: ["app"]
+    image: py-feedhub:dev
+    container_name: py-feedhub-worker
+    command: ["feedhub", "worker"]
+    environment: *app-env
+    # The image healthcheck probes the HTTP API, which the worker does not serve.
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy

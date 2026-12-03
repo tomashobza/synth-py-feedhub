@@ -1,0 +1,93 @@
+[project]
+name = "feedhub"
+version = "0.1.0"
+description = "RSS/Atom/JSON Feed aggregator and reader backend"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "argon2-cffi>=25.1.0",
+    "asyncpg>=0.32.0",
+    "defusedxml>=0.7.1",
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
+    "nh3>=0.3.8",
+    "pydantic-settings>=2.16.4",
+    "pydantic[email]>=2.14.4",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.34",
+    "redis>=8.2.0",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "typer>=0.29.3",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+feedhub = "feedhub.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/feedhub"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+    "types-defusedxml>=0.7.0.20260504",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "ASYNC", "S", "RUF", "PT", "N", "C4", "DTZ"]
+ignore = ["S101", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S107", "S311"]
+"migrations/**" = ["N999", "E501"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+mypy_path = "src"
+files = ["src", "tests", "migrations"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["respx.*", "asyncpg.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = [
+    "postgres: needs a running Postgres (docker compose up -d postgres)",
+    "redis: needs a running Redis (docker compose up -d redis)",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["feedhub"]
+branch = true
+# note: SQLAlchemy async runs ORM code in greenlets; without this coverage misses those lines
+concurrency = ["greenlet", "thread"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "if __name__ == .__main__.:"]
