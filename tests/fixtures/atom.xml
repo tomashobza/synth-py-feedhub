@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://atom.example.com/blog/">
+  <title type="html">Atom &lt;em&gt;Example&lt;/em&gt;</title>
+  <subtitle>All the atoms</subtitle>
+  <link rel="self" href="https://atom.example.com/blog/atom.xml"/>
+  <link rel="alternate" type="text/html" href="https://atom.example.com/blog/"/>
+  <id>urn:uuid:60a76c80-d399-11d9-b93C-0003939e0af6</id>
+  <updated>2024-02-10T18:30:02Z</updated>
+  <author><name>Feed Author</name></author>
+  <entry>
+    <title>XHTML entry</title>
+    <link rel="alternate" href="2024/xhtml"/>
+    <link rel="enclosure" href="https://cdn.example.com/a.mp3" type="audio/mpeg"/>
+    <id>tag:atom.example.com,2024:1</id>
+    <published>2024-02-09T08:00:00-05:00</published>
+    <updated>2024-02-10T18:30:02Z</updated>
+    <author><name>Entry Author</name><email>e@example.com</email></author>
+    <summary>Plain &amp; simple summary</summary>
+    <content type="xhtml">
+      <div xmlns="http://www.w3.org/1999/xhtml"><p>Hello <a href="../about">about</a> <strong>world</strong></p></div>
+    </content>
+  </entry>
+  <entry xml:base="https://other.example.com/">
+    <title>HTML content entry</title>
+    <link href="post"/>
+    <id>tag:atom.example.com,2024:2</id>
+    <updated>2024-02-08T12:00:00.123456789Z</updated>
+    <content type="html">&lt;p onclick="evil()"&gt;Escaped html &lt;iframe src="x"&gt;&lt;/iframe&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title type="text">Text summary only &lt;b&gt;not bold&lt;/b&gt;</title>
+    <id>tag:atom.example.com,2024:3</id>
+    <updated>not a date</updated>
+    <summary type="text">1 &lt; 2</summary>
+  </entry>
+</feed>

@@ -1,0 +1,2 @@
+{"version": "https://jsonfeed.org/version/1", "title": "Old JSON", "author": {"name": "Legacy"},
+ "items": [{"id": "a", "content_text": "hi", "date_published": "2023-12-01T10:00:00-08:00"}]}

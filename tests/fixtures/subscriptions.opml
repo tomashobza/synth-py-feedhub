@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>My feeds</title></head>
+  <body>
+    <outline text="Tech" title="Tech">
+      <outline type="rss" text="Example Blog" xmlUrl="https://blog.example.com/feed.xml" htmlUrl="https://blog.example.com/" category="/programming,/databases/postgres"/>
+      <outline text="Nested">
+        <outline type="rss" text="Atom" xmlurl="https://atom.example.com/blog/atom.xml"/>
+      </outline>
+    </outline>
+    <outline type="rss" title="JSON" text="JSON text" xmlUrl="https://json.example.com/feed.json"/>
+    <outline type="rss" text="Duplicate" xmlUrl="https://json.example.com/feed.json"/>
+    <outline type="rss" text="Bad scheme" xmlUrl="ftp://files.example.com/feed"/>
+    <outline text="Empty folder"/>
+  </body>
+</opml>
